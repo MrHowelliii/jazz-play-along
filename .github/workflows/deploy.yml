@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: MrHowelliii/jazzband-op1r
-          ref: 60291820dcee2bfb92c40343876ff4edf935a082
+          ref: 6ce50aa31641d3f8df11790752bcbd65176100a1
           path: upstream
       - uses: actions/checkout@v4
         with:

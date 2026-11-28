@@ -13,7 +13,6 @@ cp worklet.js "$site/engine/"
 cp upstream/{LICENSE,NOTICE,UPSTREAM-NOTICE} "$site/engine/"
 cp catalog/engine/packs/CREDITS.md "$site/engine/packs/"
 cd upstream/jazzband-op1r
-patch -p1 < "$root/playback.patch"
 python3 "$root/trumpet-header.py" "$root/muted-trumpet.wav" > web/trumpet-data.h
 cp "$root/melody-credits.md" "$site/engine/packs/"
 sh web/build.sh
