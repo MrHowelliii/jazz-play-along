@@ -18,12 +18,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: MrHowelliii/jazzband-op1r
-          ref: 3a37ac8fc128348df9766b12c8c31fd23a3f4497
+          ref: 60291820dcee2bfb92c40343876ff4edf935a082
           path: upstream
       - uses: actions/checkout@v4
         with:
           repository: MrHowelliii/jazzbook
-          ref: ac704815fdfa058e4458f2e280670e8d867839fc
+          ref: d54d33efeaec81e7964234eb49455a44009f795d
           path: catalog
       - run: bash build.sh
       - uses: actions/configure-pages@v5

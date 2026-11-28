@@ -389,7 +389,7 @@
 
 </main><section id="player" aria-label="Play-along player"></section>
 <script type="module">
-import { Player, normTitle } from './player.js?v=sound7';
+import { Player, normTitle } from './player.js?v=sound8';
 let playableOnly = false;
 const leadsById = {};
 let player = null;
@@ -638,16 +638,19 @@ async function init() {
       }
     }
     // chord charts from iReal Pro playlists (tools/ireal_import.py): chords and form, no melody and no page
-    const ir = await fetch('leads/ireal.json').catch(() => null);
-    if (ir && ir.ok) {
-      const charts = await ir.json(), title = 'iReal Pro charts';
-      books.ireal = { title, file: null, offset: 0 };
-      data.push({ id: 'ireal', title, songs: charts.map(L => ({ title: L.title, composer: L.composer })) });
+    const IREAL = [['ireal', 'iReal Jazz'], ['ireal-gypsy', 'iReal Gypsy'],
+                   ['ireal-dixieland', 'iReal Dixieland'], ['ireal-contemporary', 'iReal Modern']];
+    await Promise.all(IREAL.map(async ([id, title]) => {
+      const r = await fetch(`leads/${id}.json`).catch(() => null);
+      return r && r.ok ? [id, title, await r.json()] : null;
+    })).then(sets => sets.filter(Boolean).forEach(([id, title, charts]) => {
+      books[id] = { title, file: null, offset: 0 };
+      data.push({ id, title, songs: charts.map(L => ({ title: L.title, composer: L.composer })) });
       for (const L of charts) {
         leadsById[L.id] = L;
-        allSongs.push({ title: L.title, composer: L.composer, bookId: 'ireal', bookTitle: title, lead: L.id, chordsOnly: true });
+        allSongs.push({ title: L.title, composer: L.composer, bookId: id, bookTitle: title, lead: L.id, chordsOnly: true });
       }
-    }
+    }));
   } catch (err) { console.warn('lead sheets not loaded', err); }
   player = new Player(document.getElementById('player'), books);
   player.onfavs = drawMyList;
