@@ -517,7 +517,7 @@ export class Player {
 
     this.root.innerHTML = `
       <div class="song-head">
-        <div><h2>${esc(song.title)}</h2><p class="song-meta">${esc(song.composer || book.title)} · ${song.time[0]}/${song.time[1]} · ${song.bars.length} bars</p><p class="pl-status" role="status"></p></div>
+        <div><h2>${esc(song.title)}</h2><p class="song-meta">${esc(song.composer || book.title)} · ${song.time[0]}/${song.time[1]} · ${song.bars.length} bars${song.chordsOnly ? ' · chords only' + (song.style ? ' · ' + esc(song.style) : '') : ''}</p><p class="pl-status" role="status"></p></div>
         <span class="head-buttons"><button class="pl-fav" type="button" aria-pressed="false" aria-label="Add to my list" title="Add to my list">☆</button>
         <button class="pl-back" type="button">Songs</button></span>
       </div>
@@ -579,7 +579,7 @@ export class Player {
         <button type="button" class="btn-rec" aria-pressed="false" title="Record yourself with the band">● Rec</button>
       </div>
       <div class="pl-tabs">
-        <span class="pl-seg seg-view"><button type="button" data-v="chart" title="Melody and chords">Chart</button><button type="button" data-v="chords" title="Chords only, four bars to a line">Chords</button><button type="button" data-v="page">Original page</button></span>
+        <span class="pl-seg seg-view"><button type="button" data-v="chart" title="Melody and chords" ${song.chordsOnly ? 'hidden' : ''}>Chart</button><button type="button" data-v="chords" title="Chords only, four bars to a line">Chords</button><button type="button" data-v="page" ${book.file && !song.chordsOnly ? '' : 'hidden'}>Original page</button></span>
         <button class="pl-btn btn-loop" type="button" title="Loop the bars you selected">Loop</button>
         <button class="pl-btn btn-clear" type="button">Clear selection</button>
         <label class="follow-control"><input type="checkbox" class="in-follow" checked> Follow score</label><span class="pl-hint">Tap a measure to jump there · to loop: tap the first bar, Loop, then the last bar (or Shift-click) · Space plays / pauses</span>
@@ -692,7 +692,7 @@ export class Player {
       if (el.dataset.i === 'lead') s.lead = v; else s.levels[+el.dataset.i] = v;
       this.save(); this.sendLevels();
     });
-    $('.seg-view', r).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; s.view = b.dataset.v; this.save(); this.drawChart(); };
+    $('.seg-view', r).onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; s.view = b.dataset.v; this.save(); this.drawChart(); };
     $('.btn-loop', r).onclick = () => {
       if (this.loop || this.picking) { this.picking = false; this.loopOff(); return; }
       if (!this.sel) return;
@@ -706,6 +706,15 @@ export class Player {
   }
   loopOff() { this.loop = null; this.sendLoop(); this.drawChart(); }
 
+  // the view shown: the one chosen, unless this chart has no melody (chords only) or no page to show
+  get vw() {
+    const song = this.song, v = this.s.view;
+    if (!song) return v;
+    if (song.chordsOnly) return 'chords';
+    if (v === 'page' && !(this.books[song.book] || {}).file) return 'chart';
+    return v;
+  }
+
   chordLabel(sym) {
     const horn = HORNS.find(h => h[0] === this.s.horn) || HORNS[0];
     const semis = this.s.key + horn[1];
@@ -716,13 +725,13 @@ export class Player {
   drawChart() {
     const r = this.root, view = $('.pl-view', r);
     if (!view || !this.prep) return;
-    r.querySelectorAll('.seg-view button').forEach(b => b.classList.toggle('on', b.dataset.v === this.s.view));
+    r.querySelectorAll('.seg-view button').forEach(b => b.classList.toggle('on', b.dataset.v === this.vw));
     const lb = $('.btn-loop', r);
     lb.classList.toggle('on', !!this.loop); lb.textContent = this.loop ? 'Loop on' : 'Loop';
     lb.disabled = !this.loop && !this.sel;
-    if (this.s.view === 'page') { this.drawPages(view); return; }
+    if (this.vw === 'page') { this.drawPages(view); return; }
     const p = this.prep, song = this.song, barLen = p.barLen;
-    const grid = this.s.view === 'chords';                 // chords only, four bars to a line
+    const grid = this.vw === 'chords';                 // chords only, four bars to a line
     const narrow = (view.clientWidth || innerWidth) < 700; // phones: compact chord symbols in every view
     const staff = !grid && this.s.notes !== 'roll', func = this.s.chordMode === 'func';
     if (func && !this.roman) this.roman = romanize(song.bars, song.key || 0);
@@ -788,7 +797,7 @@ export class Player {
     const rows = [];
     const bodyStart = song.pickup ? 1 : 0;
     const per = this.perLine(view);
-    this.chartMode = per + ':' + this.s.view;
+    this.chartMode = per + ':' + this.vw;
     // a new key signature starts a new line (it is drawn at the start of the line)
     const newKey = (cur, k) => staff && cur.length && k > bodyStart && keyAt[k] !== keyAt[cur[cur.length - 1]];
     if (per) {
@@ -832,7 +841,7 @@ export class Player {
     this.fitChords();
   }
   perLine(view) {
-    if (this.s.view === 'chords') return 4;
+    if (this.vw === 'chords') return 4;
     return this.stage ? (view.clientWidth >= 560 ? 4 : 2) : chartPerLine(view.clientWidth);
   }
   // chord names shrink to fit before the next chord (or the bar line)
@@ -867,9 +876,9 @@ export class Player {
   resized() {
     if (this.panel !== 'score' || !this.song || document.body.classList.contains('browsing') || !document.body.classList.contains('playing-view')) return;
     const view = $('.pl-view', this.root); if (!view) return;
-    if (this.s.view === 'page') {
+    if (this.vw === 'page') {
       if (Math.abs((this.pageWidth || 0) - view.clientWidth) > 40) this.drawChart();
-    } else if (this.perLine(view) + ':' + this.s.view !== this.chartMode) { this.drawChart(); if (this.state.playing && this.lastSrc != null) this.highlight(this.lastSrc, this.lastBeat); }
+    } else if (this.perLine(view) + ':' + this.vw !== this.chartMode) { this.drawChart(); if (this.state.playing && this.lastSrc != null) this.highlight(this.lastSrc, this.lastBeat); }
     else this.fitChords();
   }
   barClick(src, shift) {
@@ -918,7 +927,7 @@ export class Player {
     if (this.panel !== 'score' || document.body.classList.contains('browsing')) return;
     const view = $('.pl-view', this.root); if (!view) return;
     view.querySelectorAll('.bar.now').forEach(el => { el.classList.remove('now'); const b = el.querySelector('.beat'); if (b) b.remove(); });
-    if (this.s.view === 'page') { this.pageHighlight(src); return; }
+    if (this.vw === 'page') { this.pageHighlight(src); return; }
     if (src === -1 || src === -2) return;
     const el = view.querySelector(`.bar[data-src="${src}"]`);
     if (!el) return;
@@ -934,7 +943,7 @@ export class Player {
     if (!this.state.playing || this.panel !== 'score' || !$('.in-follow', this.root).checked) return;
     const view = $('.pl-view', this.root);
     const target = bar.getBoundingClientRect(), bounds = view.getBoundingClientRect();
-    if (this.stage && this.s.view !== 'page') {           // the line being played stays at the top, the next ones below it
+    if (this.stage && this.vw !== 'page') {           // the line being played stays at the top, the next ones below it
       const dy = (bar.closest('.chart-row') || bar).getBoundingClientRect().top - bounds.top;
       if (Math.abs(dy) > 3) view.scrollTop += dy;
     } else if (target.top < bounds.top || target.bottom > bounds.bottom) {
@@ -949,7 +958,7 @@ export class Player {
     try {
       const pdfjs = await loadPdfJs();
       const doc = await getDoc(pdfjs, book.file);
-      if (this.s.view !== 'page' || this.song !== song) return;
+      if (this.vw !== 'page' || this.song !== song) return;
       const wrap = document.createElement('div'); wrap.className = 'pdfwrap';
       view.innerHTML = ''; view.appendChild(wrap);
       this.pageEls = {};

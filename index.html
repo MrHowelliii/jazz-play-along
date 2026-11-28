@@ -389,7 +389,7 @@
 
 </main><section id="player" aria-label="Play-along player"></section>
 <script type="module">
-import { Player, normTitle } from './player.js?v=sound6';
+import { Player, normTitle } from './player.js?v=sound7';
 let playableOnly = false;
 const leadsById = {};
 let player = null;
@@ -547,7 +547,7 @@ function showResults(results, q) {
       html += `
         <${tag} class="result-row${play ? ' has-play' : ''}" ${linkAttr} style="animation-delay:${Math.min(i,20)*18}ms">
           <div class="result-title">${highlight(s.title, q)}</div>
-          <div class="result-page">${play && href ? `<a href="${href}" target="_blank" rel="noopener" title="Open the PDF page" onclick="event.stopPropagation()"><span>page</span>${s.page||'—'}</a>` : `<span>page</span>${s.page||'—'}`}</div>
+          <div class="result-page">${s.chordsOnly ? '<span>chords</span>' : play && href ? `<a href="${href}" target="_blank" rel="noopener" title="Open the PDF page" onclick="event.stopPropagation()"><span>page</span>${s.page||'—'}</a>` : `<span>page</span>${s.page||'—'}`}</div>
           ${s.composer ? `<div class="result-composer">${highlight(s.composer, q)}</div>` : ''}
           ${play ? `<button class="play-badge" type="button"${s.leadNote ? ` title="${esc(s.leadNote)}"` : ''}>▶ Play along${s.leadNote ? ' *' : ''}</button>` : ''}
         </${tag}>`;
@@ -635,6 +635,17 @@ async function init() {
         if (s) { if (!s.lead) { s.lead = L.id; s.leadScan = true; } }
         else if (book) allSongs.push({ title: L.title, composer: L.composer, page: L.page - (book.offset || 0), bookId: book.id,
                                        bookTitle: book.title, file: book.file, offset: book.offset || 0, lead: L.id, leadScan: true });
+      }
+    }
+    // chord charts from iReal Pro playlists (tools/ireal_import.py): chords and form, no melody and no page
+    const ir = await fetch('leads/ireal.json').catch(() => null);
+    if (ir && ir.ok) {
+      const charts = await ir.json(), title = 'iReal Pro charts';
+      books.ireal = { title, file: null, offset: 0 };
+      data.push({ id: 'ireal', title, songs: charts.map(L => ({ title: L.title, composer: L.composer })) });
+      for (const L of charts) {
+        leadsById[L.id] = L;
+        allSongs.push({ title: L.title, composer: L.composer, bookId: 'ireal', bookTitle: title, lead: L.id, chordsOnly: true });
       }
     }
   } catch (err) { console.warn('lead sheets not loaded', err); }

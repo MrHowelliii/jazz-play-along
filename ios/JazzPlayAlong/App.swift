@@ -105,7 +105,7 @@ struct ContentView: View {
                 else {
                     List(filtered) { t in
                         NavigationLink(value: t) {
-                            VStack(alignment: .leading) { Text(t.title); Text(t.composer).font(.caption).foregroundStyle(.secondary) }
+                            VStack(alignment: .leading) { Text(t.title); Text(t.book == "ireal" ? [t.composer, "chords only"].filter { !$0.isEmpty }.joined(separator: " · ") : t.composer).font(.caption).foregroundStyle(.secondary) }
                         }
                     }
                     .searchable(text: $query, prompt: "Song title or composer")
