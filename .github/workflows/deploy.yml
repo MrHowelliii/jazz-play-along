@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: MrHowelliii/jazzbook
-          ref: d54d33efeaec81e7964234eb49455a44009f795d
+          ref: f8d93535cb906bede08c13e331b0db586bfe68ba
           path: catalog
       - run: bash build.sh
       - uses: actions/configure-pages@v5
