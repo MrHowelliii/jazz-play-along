@@ -93,7 +93,8 @@ export class Op1Page {
       this.book = b;
       $('.op1-bar div').style.width = `${Math.min(100, b.bytes / b.capacity * 100)}%`;
       $('.op1-bar').classList.remove('over');
-      $('.op1-size').textContent = `${b.count} ${b.count === 1 ? 'tune' : 'tunes'} (${b.melodies} with melody) · ${b.bytes.toLocaleString()} of ${b.capacity.toLocaleString()} bytes`;
+      const t = window.JazzCompanion.songsTemplate(b.bytes);
+      $('.op1-size').textContent = `${b.count} ${b.count === 1 ? 'tune' : 'tunes'} (${b.melodies} with melody) · ${b.bytes.toLocaleString()} of ${b.capacity.toLocaleString()} bytes · takes ${Math.ceil(t.mem / 1024)} KB of the OP-1's plugin memory`;
       $('.op1-send').disabled = !HAS_MIDI || this.busy; $('.op1-dl').disabled = false;
     } catch (e) {
       this.book = null; $('.op1-bar div').style.width = '100%'; $('.op1-bar').classList.add('over');
@@ -142,6 +143,8 @@ export class Op1Page {
     if (!this.book) return;
     const file = this.book.file, n = this.book.count;
     await this.run('.op1-book-msg', 'Sending…', async c => {
+      this.msg('.op1-book-msg', 'Checking the room on the OP-1…');
+      await window.JazzCompanion.ensureRoom(c, [file]);      /* op1r would skip a plugin that doesn't fit, silently */
       await c.install(file);
       this.msg('.op1-book-msg', `Songbook installed: ${n} ${n === 1 ? 'tune' : 'tunes'}. The OP-1 restarts; they are in Jazz Band's SONGS screen (tap Shift to reach it).`);
     });
@@ -156,7 +159,11 @@ export class Op1Page {
   async install() {
     const files = this.files.filter(f => !f.error);
     if (!files.length) return;
-    await this.run('.op1-pl-msg', 'Sending…', async c => { await c.installMany(files.map(f => f.bytes), { any: true }); this.files = []; });
+    await this.run('.op1-pl-msg', 'Sending…', async c => {
+      this.msg('.op1-pl-msg', 'Checking the room on the OP-1…');
+      await window.JazzCompanion.ensureRoom(c, files.map(f => f.bytes));
+      await c.installMany(files.map(f => f.bytes), { any: true }); this.files = [];
+    });
   }
   async checkMemory() {
     this.plan = null; this.$('.op1-mem').innerHTML = '';
