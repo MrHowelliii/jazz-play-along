@@ -126,3 +126,22 @@ body.stage .chart.chordgrid .bar .chords span{font-size:clamp(1.5rem,6vw,3.4rem)
 .midi-map{width:100%;border-collapse:collapse;font:14px system-ui}.midi-map td{padding:3px 4px;border-top:1px solid var(--border)}
 .midi-map td:nth-child(2){color:var(--gold);width:38%}.midi-map td:last-child{text-align:right;white-space:nowrap}
 .midi-map .pl-btn{min-height:36px;padding:0 12px}.midi-forget{margin-left:4px}
+/* the OP-1 page (op1.js): what the Jazz Band companion does, inside the play-along */
+body.op1-view #songs,body.op1-view #player{display:none!important}body.op1-view{overflow:auto}
+#op1-page{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));font:15px/1.45 system-ui,sans-serif;color:var(--text)}
+#op1-page button,#op1-page .op1-files{min-height:44px;font:500 16px system-ui;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--cream);padding:0 14px;cursor:pointer}
+#op1-page button:disabled{opacity:.45;cursor:default}#op1-page button.primary{background:var(--gold);color:#10262a;border:0}
+.op1-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}.op1-top h2{flex:1;font:normal 34px Georgia,serif;color:var(--cream)}
+.op1-chip{font:13px system-ui;padding:5px 12px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}.op1-chip.ok{color:var(--gold);border-color:var(--gold)}.op1-chip.busy{color:var(--cream)}.op1-chip.off{color:#f2a09a}
+.op1-lede{color:var(--muted);margin-bottom:12px}.op1-warn{color:#f2c59a;margin:8px 0}
+.op1-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:12px 0}
+.op1-card h3{font:normal 24px Georgia,serif;color:var(--cream);margin-bottom:4px}.op1-note{color:var(--muted);font-size:14px}
+.op1-book ol{margin:10px 0;padding-left:2.2em;max-height:46vh;overflow:auto}.op1-book li{padding:5px 0;border-bottom:1px solid var(--border)}
+.op1-t{display:block;color:var(--cream)}.op1-m{display:block;color:var(--muted);font-size:13px}.op1-empty{color:var(--muted);margin:10px 0}
+.op1-bar{height:6px;border-radius:6px;background:var(--card);overflow:hidden;margin:10px 0 4px}.op1-bar div{height:100%;background:var(--gold);width:0}.op1-bar.over div{background:#d9443a}
+.op1-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.op1-msg{min-height:1.4em;margin-top:8px;color:var(--gold)}
+#op1-page .op1-files{display:inline-flex;align-items:center;margin-top:10px}.op1-files input{display:none}
+.op1-filelist{list-style:none;margin:8px 0 0;padding:0}.op1-filelist li{padding:4px 0}.op1-filelist .bad{color:#f2a09a}
+.op1-mem label{display:flex;align-items:center;gap:8px;min-height:36px;color:var(--cream)}.op1-mem label.keep{color:var(--muted)}.op1-mem input{width:20px;height:20px;accent-color:var(--gold)}
+.op1-foot{margin-top:4px}
+#my-list .ml-op1{float:right;font:500 15px system-ui;color:var(--gold);text-decoration:none;margin-top:.4rem}

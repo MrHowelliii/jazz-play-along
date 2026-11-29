@@ -3,7 +3,8 @@ set -euo pipefail
 root=$(pwd)
 site="$root/site"
 mkdir -p "$site/engine/packs"
-cp index.html player.js notation.js midi.js studio.css "$site/"
+cp index.html player.js notation.js midi.js op1.js studio.css "$site/"
+cp companion/companion-core.js "$site/"            # the OP-1 page: songbook, transfers (jazzband-op1r's companion)
 cp sw.js manifest.webmanifest "$site/"
 cp -R icons "$site/"
 cp catalog/app/songform.js "$site/"
