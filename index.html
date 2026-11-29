@@ -352,7 +352,7 @@
 </header>
 
 <div id="lib-strip"><!-- Book chips injected here --></div>
-<p style="text-align:center"><a style="color:var(--gold-soft)" href="practice.html">Open practice room · Add a PDF</a></p>
+<p style="text-align:center"><a style="color:var(--gold-soft)" href="practice.html">Open practice room · Add a PDF</a> · <a style="color:var(--gold-soft)" href="#op1">OP-1 · send tunes and plugins</a></p>
 
 <section id="my-list" aria-label="My list" hidden></section>
 
@@ -388,8 +388,12 @@
 </div>
 
 </main><section id="player" aria-label="Play-along player"></section>
+<section id="op1-page" aria-label="OP-1" hidden></section>
+<script src="companion-core.js?v=op1-1"></script>
 <script type="module">
 import { Player, normTitle } from './player.js?v=sound8';
+import { Op1Page } from './op1.js?v=op1-1';
+let op1 = null;
 let playableOnly = false;
 const leadsById = {};
 let player = null;
@@ -711,7 +715,7 @@ function drawMyList() {
   const el = document.getElementById('my-list'), list = favs().filter(id => leadsById[id]);
   el.hidden = !list.length;
   if (!list.length) return;
-  el.innerHTML = `<h2>My list</h2>` + list.map((id, i) => `<div class="ml-row">
+  el.innerHTML = `<h2>My list <a class="ml-op1" href="#op1">Send to OP-1 →</a></h2>` + list.map((id, i) => `<div class="ml-row">
       <button type="button" class="ml-title" data-id="${esc(id)}">${i + 1}. ${esc(leadsById[id].title)}</button>
       <button type="button" class="ml-small" data-up="${i}" aria-label="Move ${esc(leadsById[id].title)} up" ${i ? '' : 'disabled'}>↑</button>
       <button type="button" class="ml-small" data-del="${i}" aria-label="Remove ${esc(leadsById[id].title)} from my list">✕</button>
@@ -732,7 +736,17 @@ function openSong(id) {
   if (player.song?.id !== id) player.open(L);
   try { localStorage.setItem('playalong.lastSong',id); } catch {}
 }
+function showOp1(on) {
+  const page = document.getElementById('op1-page');
+  if (on && !op1 && window.JazzCompanion) op1 = new Op1Page(page, { leadsById, favs, onClose: () => history.length > 1 ? history.back() : (location.hash = ''),
+                                                                   beforeSend: () => { if (player?.state.playing) player.stop(); } });
+  page.hidden = !on || !op1;
+  document.body.classList.toggle('op1-view', on && !!op1);
+  if (on && op1) { op1.show(); window.scrollTo(0, 0); }
+}
 function route() {
+  if (location.hash === '#op1') { showOp1(true); return; }
+  showOp1(false);
   const m = location.hash.match(/^#play=(.+)$/);
   let saved;
   try { saved = localStorage.getItem('playalong.lastSong'); } catch {}
@@ -740,7 +754,7 @@ function route() {
   const tune = leadsById[requested] || leadsById[saved] || leadsById['462jazz-59'] || Object.values(leadsById)[0];
   if (tune) {
     document.body.classList.remove('browsing');
-    if (player.song !== tune) player.open(tune);
+    if (player.song?.id !== tune.id) player.open(tune);   /* coming back from the OP-1 page: the tune stays as it was */
   }
 }
 init().then(() => { if (player) route(); }).finally(() => document.body.classList.remove('starting'));

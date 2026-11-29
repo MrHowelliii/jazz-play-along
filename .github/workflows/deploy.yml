@@ -20,6 +20,11 @@ jobs:
           repository: MrHowelliii/jazzband-op1r
           ref: 60291820dcee2bfb92c40343876ff4edf935a082
           path: upstream
+      - uses: actions/checkout@v4                # companion-core.js for the OP-1 page (songbook with melodies, transfers)
+        with:
+          repository: MrHowelliii/jazzband-op1r
+          ref: 5a49c518f835beb11f6aa1192b5f68402ebfa0aa
+          path: companion
       - uses: actions/checkout@v4
         with:
           repository: MrHowelliii/jazzbook
