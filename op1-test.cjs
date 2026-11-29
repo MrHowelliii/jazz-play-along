@@ -61,7 +61,7 @@ function fakeMidi() {
     const rows = await $('#op1-page .op1-book li').allTextContents();
     assert.equal(rows.length, 3, 'three tunes (an unknown id is left out)');
     assert.match(rows[0], /Blue Bossa/); assert.match(rows[1], /Autumn Leaves/); assert.match(rows[2], /A Child Is Born/);
-    assert.match(rows[1], /Am · 132 BPM · ballad · ♪ melody/, 'Autumn Leaves in its saved key (G minor + 2 = A minor), tempo and feel: ' + rows[1]);
+    assert.match(rows[1], /Am · 132 BPM · ballad · melody/, 'Autumn Leaves in its saved key (G minor + 2 = A minor), tempo and feel: ' + rows[1]);
     assert.match(await $('#op1-page .op1-size').textContent(), /3 tunes \(3 with melody\).*takes 9 KB/);
     await page.screenshot({ path: 'op1-page.png', fullPage: true });
 
@@ -113,7 +113,7 @@ function fakeMidi() {
     assert.ok(await $('#op1-page .op1-install').isDisabled(), 'a bad file is not sent');
 
     // 6. Back: the tune, as it was
-    await $('#op1-page .op1-back').click();
+    await page.locator('#appbar nav').getByRole('button', { name: 'Play', exact: true }).click();
     await page.waitForFunction(() => !document.body.classList.contains('op1-view'));
     assert.ok(await $('#op1-page').isHidden());
 

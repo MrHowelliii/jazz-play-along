@@ -1,0 +1,262 @@
+/* theme.css - the Jazz Band companion's look for the whole play-along: light by default, dark with the system or the
+ * theme button; one app bar (Play · Songs · OP-1); cards; the band's green. Loaded last: it maps the older colour names
+ * (index.html, app/player.css, studio.css) onto the companion's tokens and overrides what needs a new shape. */
+:root {
+  color-scheme: light;
+  --c-bg:#f4f3ef; --c-surface:#ffffff; --c-surface-2:#f1f0eb; --c-surface-3:#e9e8e2; --c-line:#e4e2dc; --c-line-strong:#cbc8c0;
+  --c-text:#18191b; --c-dim:#686b70; --c-faint:#9a9da2;
+  --c-accent:#1d8a58; --c-accent-hover:#177249; --c-accent-ink:#ffffff; --c-accent-soft:#e3f2e9; --c-accent-line:#a9d8bd;
+  --c-danger:#d9443a; --c-warn:#b4621f; --c-warn-soft:#fbf0e4;
+  --c-shadow:0 1px 2px rgba(20,20,15,.06), 0 4px 16px rgba(20,20,15,.05);
+  --c-font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", "Helvetica Neue", sans-serif;
+  --hdr:60px;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --c-bg:#0d0e10; --c-surface:#16181b; --c-surface-2:#1c1f23; --c-surface-3:#24282d; --c-line:#262a2f; --c-line-strong:#363b42;
+  --c-text:#eceef0; --c-dim:#9aa0a8; --c-faint:#6b7179;
+  --c-accent:#3fd18a; --c-accent-hover:#5fe0a0; --c-accent-ink:#062014; --c-accent-soft:rgba(63,209,138,.13); --c-accent-line:rgba(63,209,138,.4);
+  --c-danger:#ff6259; --c-warn:#f0a050; --c-warn-soft:rgba(240,160,80,.13);
+  --c-shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.25);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    color-scheme: dark;
+    --c-bg:#0d0e10; --c-surface:#16181b; --c-surface-2:#1c1f23; --c-surface-3:#24282d; --c-line:#262a2f; --c-line-strong:#363b42;
+    --c-text:#eceef0; --c-dim:#9aa0a8; --c-faint:#6b7179;
+    --c-accent:#3fd18a; --c-accent-hover:#5fe0a0; --c-accent-ink:#062014; --c-accent-soft:rgba(63,209,138,.13); --c-accent-line:rgba(63,209,138,.4);
+    --c-danger:#ff6259; --c-warn:#f0a050; --c-warn-soft:rgba(240,160,80,.13);
+    --c-shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.25);
+  }
+}
+/* the older names, everywhere they are used */
+:root, :root[data-theme] {
+  --bg:var(--c-bg); --surface:var(--c-surface); --card:var(--c-surface-2); --border:var(--c-line);
+  --gold:var(--c-accent); --gold-soft:var(--c-accent); --cream:var(--c-text); --text:var(--c-text); --muted:var(--c-dim);
+  --amber:var(--c-warn); --red:var(--c-danger); --green:var(--c-accent);
+}
+
+/* ---------- base ---------- */
+html { -webkit-text-size-adjust:100%; }
+body { background:var(--c-bg)!important; background-image:none!important; color:var(--c-text); font:15px/1.5 var(--c-font)!important; font-weight:400; -webkit-font-smoothing:antialiased; }
+body *, #player button, #player select, #player input, #my-list button, #op1-page button { font-family:var(--c-font)!important; }
+.staff .acc, .staff text { font-family:"Noto Music","Segoe UI Symbol","Apple Symbols",system-ui,serif!important; }
+::selection { background:var(--c-accent-soft); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid var(--c-accent-line); outline-offset:2px; }
+#boot { color:var(--c-dim); }
+
+/* ---------- the app bar ---------- */
+#appbar { position:fixed; z-index:50; top:0; left:0; right:0; height:calc(var(--hdr) + env(safe-area-inset-top)); padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; background:var(--c-bg); border-bottom:1px solid var(--c-line); }
+.ab-brand { display:flex; align-items:center; gap:10px; min-width:0; color:var(--c-text); text-decoration:none; }
+.ab-logo { position:relative; flex:none; width:36px; height:36px; border-radius:10px; background:#18191b; color:#fff; display:grid; place-items:center; font:700 15px/1 var(--c-font); letter-spacing:-.04em; }
+:root[data-theme=dark] .ab-logo { background:#2a2e33; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .ab-logo { background:#2a2e33; } }
+.ab-logo::after { content:''; position:absolute; top:5px; right:5px; width:7px; height:7px; border-radius:50%; background:#3fd18a; }
+.ab-name { display:flex; flex-direction:column; min-width:0; line-height:1.15; }
+.ab-name b { font-size:16px; font-weight:650; white-space:nowrap; }
+.ab-name small { font-size:11.5px; color:var(--c-dim); white-space:nowrap; }
+.ab-nav { display:flex; gap:2px; padding:3px; border-radius:12px; background:var(--c-surface-3); }
+.ab-nav button { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:0 16px; border:0; border-radius:9px; background:transparent; color:var(--c-dim); font:600 14px var(--c-font); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.ab-nav button svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.ab-nav button[aria-current=page] { background:var(--c-surface); color:var(--c-text); box-shadow:var(--c-shadow); }
+.ab-right { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+.ab-pill { display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:0 13px; border:1px solid var(--c-line-strong); border-radius:999px; background:var(--c-surface); color:var(--c-dim); font:600 13px var(--c-font); cursor:pointer; white-space:nowrap; }
+.ab-pill::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--c-faint); }
+.ab-pill.ok { color:var(--c-accent); border-color:var(--c-accent-line); } .ab-pill.ok::before { background:var(--c-accent); }
+.ab-pill.busy::before { background:var(--c-warn); } .ab-pill.off::before { background:var(--c-danger); }
+.ab-theme { width:40px; height:40px; display:grid; place-items:center; border:1px solid var(--c-line-strong); border-radius:12px; background:var(--c-surface); color:var(--c-text); cursor:pointer; }
+.ab-theme svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+body.starting #appbar { visibility:hidden; }
+@media (max-width:760px) {
+  :root { --hdr:52px; }
+  #appbar { grid-template-columns:auto 1fr auto; gap:8px; padding-inline:max(8px,env(safe-area-inset-left)); }
+  .ab-name, .ab-pill { display:none; }
+  .ab-nav { justify-self:center; } .ab-nav button { padding:0 12px; min-height:34px; } .ab-nav button svg { display:none; }
+  .ab-logo { width:32px; height:32px; font-size:13px; } .ab-theme { width:36px; height:36px; }
+}
+@media (max-height:480px) { :root { --hdr:44px; } .ab-nav button { min-height:30px; } .ab-name small { display:none; } }
+
+/* the older ways back: the app bar replaces them */
+#return-song, #player .pl-back, #op1-page .op1-back, #songs > header { display:none!important; }
+
+/* ---------- shared controls ---------- */
+#player button, #player select, #player input[type=number], #my-list button, #op1-page button, #op1-page .op1-files {
+  min-height:44px; border:1px solid var(--c-line-strong)!important; border-radius:12px!important; background:var(--c-surface); color:var(--c-text);
+  font-weight:600!important; font-size:14px!important; box-shadow:none; transition:background .12s, border-color .12s, transform .06s; }
+#player button:hover:not(:disabled), #my-list button:hover:not(:disabled), #op1-page button:hover:not(:disabled) { background:var(--c-surface-2); }
+#player button:active:not(:disabled), #op1-page button:active:not(:disabled) { transform:scale(.98); }
+#player select { padding-right:28px!important; }
+#player .pl-seg { border:0; gap:2px; padding:3px; border-radius:12px; background:var(--c-surface-3); flex-wrap:nowrap; }
+#player .pl-seg button { border:0!important; border-radius:9px!important; background:transparent; color:var(--c-dim); min-height:38px; }
+#player .pl-seg button.on, #player .pl-seg button[aria-pressed=true] { background:var(--c-surface)!important; color:var(--c-text)!important; box-shadow:var(--c-shadow); }
+#player input[type=range], #op1-page input[type=range] { accent-color:var(--c-accent); }
+#player [aria-pressed=true].btn-func, #player [aria-pressed=true].btn-stage { box-shadow:none!important; background:var(--c-accent-soft)!important; border-color:var(--c-accent-line)!important; color:var(--c-accent)!important; }
+#player .btn-rec[aria-pressed=true] { background:var(--c-danger)!important; border-color:var(--c-danger)!important; color:#fff!important; }
+#player .btn-mute[aria-pressed=true] { background:var(--c-danger)!important; border-color:var(--c-danger)!important; color:#fff!important; }
+#player .btn-solo[aria-pressed=true] { background:#e2b94a!important; border-color:#e2b94a!important; color:#1d1a10!important; }
+.pl-transport label, .quick label, .follow-control, .setup-sheet label, .pl-bar label, .pl-field { color:var(--c-dim)!important; font:500 13px var(--c-font)!important; letter-spacing:0!important; text-transform:none!important; }
+
+/* ---------- the player: a card for the tune, the band beside it on a wide screen ---------- */
+body.playing-view #player { top:calc(var(--hdr) + env(safe-area-inset-top)); max-width:1320px; padding-top:14px!important; gap:10px!important; }
+body.browsing #songs { top:calc(var(--hdr) + env(safe-area-inset-top))!important; background:var(--c-bg)!important; }
+#player .song-head { padding:2px 4px; }
+#player .song-head h2 { font:700 clamp(20px,3.2vw,28px)/1.15 var(--c-font)!important; letter-spacing:-.015em; color:var(--c-text); }
+#player .song-head p { color:var(--c-dim); font-size:13px; }
+#player .pl-status { color:var(--c-accent); font-weight:600; }
+#player .pl-fav { color:var(--c-accent)!important; font-size:20px!important; }
+#player .panel { border:1px solid var(--c-line)!important; border-radius:16px; background:var(--c-surface); box-shadow:var(--c-shadow); padding:12px!important; }
+#player .panel h3 { font:650 17px var(--c-font)!important; color:var(--c-text); margin:2px 0 10px; }
+#player .score-panel { padding:10px 12px 12px!important; }
+#player .toolbar { padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid var(--c-line); }
+#player .pl-view { background:var(--c-surface); }
+/* now and next, the companion's big chord, while the band plays */
+.now-next { display:flex; align-items:flex-end; gap:18px; flex:none; margin-left:auto; padding-right:4px; }
+.now-next[hidden] { display:none!important; }
+.nn-box { display:flex; flex-direction:column; align-items:flex-start; min-width:0; }
+.nn-box small { font:700 10.5px var(--c-font); letter-spacing:.09em; text-transform:uppercase; color:var(--c-faint); }
+.nn-now { font:800 clamp(28px,4.4vw,46px)/1 var(--c-font); color:var(--c-accent); letter-spacing:-.03em; white-space:nowrap; }
+.nn-next { font:700 clamp(17px,2.4vw,24px)/1 var(--c-font); color:var(--c-dim); white-space:nowrap; }
+.nn-now sup, .nn-next sup { font-size:.52em; vertical-align:.75em; font-weight:700; letter-spacing:0; margin-left:1px; }
+#player .song-head { align-items:flex-end; }
+@media (max-width:640px) { .now-next { gap:10px; } .nn-now { font-size:26px; } .nn-next { font-size:16px; } .nn-box small { font-size:9px; } }
+/* the chart */
+#player .chart-row .bar, .bar { background:var(--c-surface-2)!important; border-color:var(--c-line)!important; }
+.chart-row .rowhead { background:var(--c-surface-2)!important; }
+.bar:hover { background:var(--c-surface-3)!important; }
+.bar.inloop { background:var(--c-warn-soft)!important; }
+.bar.now, .bar.inloop.now { background:var(--c-accent-soft)!important; box-shadow:none!important; outline:2px solid var(--c-accent)!important; outline-offset:-2px; }
+.bar .beat { background:var(--c-accent)!important; height:4px; border-radius:2px; }
+.bar .chords span { font-family:var(--c-font)!important; font-weight:700!important; color:var(--c-text)!important; letter-spacing:-.01em; }
+.chart.staffed .bar .chords span { text-shadow:0 0 4px var(--c-surface-2), 0 0 4px var(--c-surface-2)!important; }
+.chart-row .sec { font:700 13px var(--c-font)!important; color:var(--c-accent)!important; padding-top:6px!important; }
+.bar.rs { border-left:3px double var(--c-accent)!important; } .bar.re { border-right:3px double var(--c-accent)!important; }
+.bar .volta { color:var(--c-dim); border-color:var(--c-dim); } .bar .tag { color:var(--c-warn); }
+.staff .sl { stroke:var(--c-line-strong)!important; }
+.staff .stem, .staff .beam, .staff .nho, .staff .tie, .staff .rest, .staff .clef { stroke:var(--c-text)!important; }
+.staff .nh, .staff .flag, .staff .acc, .staff .tup { fill:var(--c-text)!important; }
+.bar.now .staff .nh, .bar.now .staff .flag { fill:var(--c-accent)!important; }
+.bar.now .staff .stem, .bar.now .staff .beam, .bar.now .staff .nho, .bar.now .staff .tie { stroke:var(--c-accent)!important; }
+/* chords only: the companion's chord cells */
+.chart.chordgrid { gap:6px!important; }
+.chart.chordgrid .chart-row { border:0!important; gap:6px; }
+.chart.chordgrid .bar { border:0!important; border-radius:10px; }
+.chart.chordgrid .bar.filler { background:transparent!important; }
+.chart.chordgrid .bar.rs { box-shadow:inset 4px 0 0 var(--c-accent)!important; } .chart.chordgrid .bar.re { box-shadow:inset -4px 0 0 var(--c-accent)!important; }
+.chart.chordgrid .bar .chords span { font-size:clamp(1.15rem,2.6vw,1.6rem)!important; padding-left:10px!important; }
+.pl-cue { background:var(--c-accent)!important; color:var(--c-accent-ink)!important; font-family:var(--c-font)!important; }
+.pl-cue.count { background:color-mix(in srgb, var(--c-surface) 90%, transparent)!important; color:var(--c-accent)!important; border-color:var(--c-accent)!important; font-weight:800!important; }
+/* tempo and the transport */
+#player .tempo-strip { color:var(--c-dim); }
+#player .tempo-strip .in-tempo { font-variant-numeric:tabular-nums; }
+#player .dock button[aria-pressed=true] { box-shadow:none!important; background:var(--c-accent-soft)!important; border-color:var(--c-accent-line)!important; color:var(--c-accent)!important; }
+#player .dock .pl-play { background:var(--c-accent)!important; border-color:var(--c-accent)!important; color:var(--c-accent-ink)!important; }
+#player .dock .pl-play:hover { background:var(--c-accent-hover)!important; }
+/* the mixer: the companion's band card */
+#player .channel { background:var(--c-surface-2); border:1px solid var(--c-line); border-radius:12px; }
+#player .channel h4 { font:650 14px var(--c-font)!important; color:var(--c-text); display:flex; align-items:center; gap:8px; }
+#player .channel[data-ch] h4::before { content:''; width:9px; height:9px; border-radius:50%; background:var(--ch); flex:none; }
+#player .channel[data-ch="0"] { --ch:#7b8189; } #player .channel[data-ch="1"] { --ch:#2f6be0; } #player .channel[data-ch="2"] { --ch:var(--c-accent); }
+#player .channel[data-ch="3"] { --ch:#e07a2f; } #player .channel[data-ch="4"] { --ch:#8a5cf0; }
+#player .fader output, .room-note, .player-note, .midi-note { color:var(--c-dim)!important; }
+#player .fader output { color:var(--c-text)!important; font-variant-numeric:tabular-nums; }
+.midi-map td:nth-child(2) { color:var(--c-accent)!important; }
+.takes a { color:var(--c-accent)!important; }
+/* wide: the band card stays beside the tune, like the companion */
+@media (min-width:1100px) {
+  body.playing-view #player { grid-template-columns:minmax(0,1fr) 360px!important; column-gap:16px!important; }
+  body.playing-view #player > * { grid-column:1; }
+  body.playing-view #player > .mix-sheet { grid-column:2; grid-row:1 / -1; display:block!important; overflow:auto; align-self:stretch; }
+  body.playing-view #player > .mix-sheet .channel { margin:0 0 8px; padding:10px 12px; }
+  #player .dock [data-panel=mix] { display:none!important; }
+  #player .dock { grid-template-columns:1.25fr 1fr repeat(2,minmax(0,1.1fr))!important; }
+  body.stage.playing-view #player { grid-template-columns:minmax(0,1fr)!important; }
+  body.stage.playing-view #player > .mix-sheet { display:none!important; }
+}
+
+/* ---------- songs ---------- */
+#songs { color:var(--c-text); }
+body.browsing #songs { padding-top:18px!important; }
+#lib-strip { max-width:760px!important; justify-content:flex-start!important; gap:6px!important; margin:0 auto 6px!important; }
+.lib-chip { font:600 12px var(--c-font)!important; letter-spacing:0!important; padding:5px 11px!important; border-radius:999px!important; background:var(--c-surface); border:1px solid var(--c-line-strong)!important; color:var(--c-dim)!important; }
+.lib-chip.ready { color:var(--c-text)!important; } .lib-chip.ready .chip-dot { background:var(--c-accent)!important; }
+#songs > p { max-width:760px; margin:8px auto 0; padding:0 1rem; text-align:left!important; font-size:13.5px; }
+#songs > p a { color:var(--c-accent)!important; font-weight:600; text-decoration:none; }
+#search-wrap, #results-wrap, #my-list { max-width:760px!important; }
+#search-wrap { margin-top:14px!important; }
+.search-outer { border:1px solid var(--c-line)!important; border-radius:16px!important; background:var(--c-surface)!important; box-shadow:var(--c-shadow); overflow:hidden; }
+.search-outer:focus-within { border-color:var(--c-accent-line)!important; box-shadow:0 0 0 3px var(--c-accent-soft)!important; }
+.search-glyph { border-right:0!important; color:var(--c-faint)!important; font-size:1.3rem!important; padding:0 4px 0 16px!important; }
+#q { font:500 17px var(--c-font)!important; font-style:normal!important; color:var(--c-text)!important; caret-color:var(--c-accent)!important; padding:14px 12px!important; }
+#q::placeholder { color:var(--c-faint)!important; }
+.search-filters { background:var(--c-surface-2)!important; border-top:1px solid var(--c-line)!important; padding:10px 14px!important; gap:6px!important; }
+.filter-label { font:700 10.5px var(--c-font)!important; letter-spacing:.08em!important; color:var(--c-faint)!important; }
+.pill { font:600 12.5px var(--c-font)!important; letter-spacing:0!important; text-transform:none!important; padding:5px 11px!important; border-radius:999px!important; background:var(--c-surface)!important; border:1px solid var(--c-line-strong)!important; color:var(--c-dim)!important; }
+.pill:hover { color:var(--c-text)!important; }
+.pill.on, .pill.play-pill.on { background:var(--c-accent)!important; border-color:var(--c-accent)!important; color:var(--c-accent-ink)!important; }
+.pill-sep { background:var(--c-line-strong)!important; }
+#results-wrap { margin-top:16px!important; }
+#results-wrap > div:not(.state-box):not(.error-box), .result-list { background:var(--c-surface); border:1px solid var(--c-line); border-radius:16px; box-shadow:var(--c-shadow); padding:6px 16px; }
+.result-meta-bar { font:600 12px var(--c-font)!important; letter-spacing:0!important; text-transform:none!important; color:var(--c-dim)!important; margin:0 2px 10px!important; }
+.result-meta-bar strong { color:var(--c-accent)!important; }
+.group-label { font:700 10.5px var(--c-font)!important; letter-spacing:.08em!important; color:var(--c-faint)!important; border-color:var(--c-line)!important; }
+.result-row { border-radius:10px!important; padding:10px 10px!important; margin:0 -10px!important; }
+.result-row + .result-row { border-top:1px solid var(--c-line)!important; }
+.result-row:hover { background:var(--c-surface-2)!important; } .result-row:hover .result-title { color:var(--c-text)!important; }
+.result-title { font:650 15.5px var(--c-font)!important; color:var(--c-text)!important; }
+.result-composer { font:400 13px var(--c-font)!important; font-style:normal!important; color:var(--c-dim)!important; }
+.result-page { font:500 12px var(--c-font)!important; color:var(--c-dim)!important; }
+.result-page span { font:700 9.5px var(--c-font)!important; color:var(--c-faint)!important; }
+.result-row .play-badge { background:var(--c-accent)!important; color:var(--c-accent-ink)!important; font:700 12.5px var(--c-font)!important; letter-spacing:0!important; text-transform:none!important; border-radius:999px!important; padding:6px 12px!important; }
+mark { background:var(--c-accent-soft)!important; color:var(--c-accent)!important; }
+.state-box { color:var(--c-dim)!important; } .state-box p { font:14px/1.7 var(--c-font)!important; letter-spacing:0!important; } .state-box em { color:var(--c-accent)!important; font-weight:600; }
+.error-box { border-color:var(--c-danger)!important; color:var(--c-danger)!important; border-radius:12px!important; font:14px/1.6 var(--c-font)!important; }
+#my-list { background:var(--c-surface); border:1px solid var(--c-line); border-radius:16px; box-shadow:var(--c-shadow); padding:14px 16px!important; margin-top:14px!important; }
+#my-list h2 { font:650 17px var(--c-font)!important; color:var(--c-text)!important; }
+#my-list .ml-row { border-color:var(--c-line)!important; }
+#my-list .ml-title { border:0!important; background:transparent!important; font-weight:600!important; }
+#my-list .ml-op1 { color:var(--c-accent)!important; font-weight:600!important; }
+#my-list label { color:var(--c-dim)!important; }
+
+/* ---------- the OP-1 page: the companion's cards ---------- */
+body.op1-view { padding-top:calc(var(--hdr) + env(safe-area-inset-top)); }
+#op1-page { max-width:820px!important; padding-top:20px!important; color:var(--c-text)!important; font:15px/1.5 var(--c-font)!important; }
+.op1-top h2 { font:700 26px var(--c-font)!important; letter-spacing:-.015em; color:var(--c-text)!important; }
+.op1-chip { font:600 12.5px var(--c-font)!important; border-color:var(--c-line-strong)!important; background:var(--c-surface); color:var(--c-dim)!important; }
+.op1-chip.ok { color:var(--c-accent)!important; border-color:var(--c-accent-line)!important; } .op1-chip.off { color:var(--c-danger)!important; } .op1-chip.busy { color:var(--c-warn)!important; }
+.op1-lede, .op1-note, .op1-empty, .op1-m { color:var(--c-dim)!important; }
+.op1-warn { color:var(--c-warn)!important; background:var(--c-warn-soft); border-radius:10px; padding:10px 12px; }
+.op1-card { background:var(--c-surface)!important; border:1px solid var(--c-line)!important; border-radius:16px!important; box-shadow:var(--c-shadow); padding:18px 20px!important; }
+.op1-card h3 { font:650 17px var(--c-font)!important; color:var(--c-text)!important; margin-bottom:4px; }
+#op1-page button.primary { background:var(--c-accent)!important; border-color:var(--c-accent)!important; color:var(--c-accent-ink)!important; }
+#op1-page button.primary:hover:not(:disabled) { background:var(--c-accent-hover)!important; }
+.op1-bar { background:var(--c-surface-3)!important; } .op1-bar div { background:var(--c-accent)!important; } .op1-bar.over div { background:var(--c-danger)!important; }
+.op1-msg { color:var(--c-accent)!important; font-weight:500; }
+.op1-t { color:var(--c-text)!important; font-weight:600; }
+.op1-mem label { color:var(--c-text)!important; } .op1-mem label.keep { color:var(--c-dim)!important; } .op1-mem input { accent-color:var(--c-accent)!important; }
+.op1-filelist .bad { color:var(--c-danger)!important; }
+/* the songbook: a list to edit, and a search to add tunes from */
+.op1-book ol { list-style:none; padding:0!important; margin:12px 0 4px!important; max-height:none!important; border:1px solid var(--c-line); border-radius:12px; overflow:hidden; }
+.op1-book li { display:flex; align-items:center; gap:10px; padding:8px 8px 8px 12px!important; border-bottom:1px solid var(--c-line)!important; background:var(--c-surface); }
+.op1-book li:last-child { border-bottom:0!important; }
+.op1-n { flex:none; width:24px; color:var(--c-faint); font:600 12px var(--c-font); font-variant-numeric:tabular-nums; }
+.op1-what { flex:1; min-width:0; } .op1-what .op1-t { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.op1-mel { color:var(--c-accent); font-weight:700; }
+#op1-page .op1-sm { min-height:36px!important; width:36px; padding:0!important; display:grid; place-items:center; font-size:15px!important; }
+.op1-add { margin-top:14px; padding-top:14px; border-top:1px solid var(--c-line); }
+.op1-add h4 { font:650 14px var(--c-font); margin-bottom:8px; }
+.op1-add-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.op1-search { flex:1 1 240px; min-height:44px; padding:0 14px; border:1px solid var(--c-line-strong); border-radius:12px; background:var(--c-surface); color:var(--c-text); font:500 15px var(--c-font); }
+.op1-search:focus { outline:3px solid var(--c-accent-line); outline-offset:1px; }
+.op1-add label { display:inline-flex; align-items:center; gap:6px; color:var(--c-dim); font-size:13px; } .op1-add label input { accent-color:var(--c-accent); width:18px; height:18px; }
+.op1-found { list-style:none; margin:8px 0 0; padding:0; max-height:320px; overflow:auto; }
+.op1-found li { display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid var(--c-line); }
+.op1-found li:last-child { border-bottom:0; }
+.op1-found .op1-what small { display:block; color:var(--c-dim); font-size:12.5px; }
+#op1-page .op1-found button { min-height:36px!important; padding:0 12px!important; }
+#op1-page .op1-found button.added { color:var(--c-accent)!important; border-color:var(--c-accent-line)!important; background:var(--c-accent-soft)!important; }
+/* the library's own <header> rules (stave lines, padding) are not for the app bar */
+#appbar::before { display:none!important; } #appbar { text-align:left; }
+body.browsing #lib-strip, #lib-strip { display:flex!important; flex-wrap:wrap; }
+.lib-chip { flex:none; }
+@media (min-width:1100px) { body.playing-view #player { grid-template-columns:minmax(0,1fr) 390px!important; } #player .mix-sheet .picker { grid-template-columns:36px minmax(0,1fr) 36px; } }

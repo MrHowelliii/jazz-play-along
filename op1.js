@@ -24,8 +24,9 @@ export function op1Songs(ids, leadsById) {
 }
 
 export class Op1Page {
-  constructor(root, { leadsById, favs, onClose, beforeSend }) {
+  constructor(root, { leadsById, favs, setFavs, onClose, beforeSend, onChip, open }) {
     this.root = root; this.leadsById = leadsById; this.favs = favs; this.onClose = onClose; this.beforeSend = beforeSend || (() => {});
+    this.setFavs = setFavs || (() => {}); this.onChip = onChip || (() => {}); this.open = open || (() => {});
     this.access = null; this.client = null; this.busy = false; this.files = []; this.plan = null;
     root.innerHTML = `
       <div class="op1-top"><button type="button" class="op1-back">← Back</button><h2>OP-1</h2><span class="op1-chip" role="status">${HAS_MIDI ? 'Not connected' : 'No USB here'}</span></div>
@@ -33,11 +34,18 @@ export class Op1Page {
       <p class="op1-warn" ${HAS_MIDI ? 'hidden' : ''}>This browser has no USB MIDI (Safari, iPhone and iPad don't). Open the play-along in Chrome or Edge on a Mac or PC to talk to the OP-1. You can still download the songbook file below.</p>
       <section class="op1-card" aria-labelledby="op1-book-h">
         <h3 id="op1-book-h">Songbook</h3>
-        <p class="op1-note">The tunes in <b>My list</b> go to the OP-1 in this order, each in the key, tempo and feel you last played it here. Tunes with ♪ bring their melody: on the OP-1, push blue on PLAY for the MELODY view.</p>
+        <p class="op1-note">These tunes go to the OP-1 in this order, each in the key, tempo and feel you last played it here (it is <b>My list</b> on the Songs screen too). Tunes with <span class="op1-mel">♪</span> bring their melody: on the OP-1, push blue on PLAY for the MELODY view.</p>
         <div class="op1-book"></div>
+
         <div class="op1-bar"><div></div></div><p class="op1-size op1-note"></p>
         <div class="op1-actions"><button type="button" class="op1-send primary">Send to OP-1</button><button type="button" class="op1-dl">Download jbsongs.op1p</button><button type="button" class="op1-cancel" hidden>Cancel</button></div>
         <p class="op1-msg op1-book-msg" role="status"></p>
+        <div class="op1-add">
+          <h4>Add tunes</h4>
+          <div class="op1-add-row"><input type="search" class="op1-search" placeholder="Search the lead sheets: title or composer" aria-label="Search the lead sheets" autocomplete="off" spellcheck="false">
+            <label><input type="checkbox" class="op1-only-mel" checked> With melody</label></div>
+          <ul class="op1-found" aria-label="Lead sheets found"></ul>
+        </div>
       </section>
       <section class="op1-card" aria-labelledby="op1-pl-h">
         <h3 id="op1-pl-h">Plugins and sound packs</h3>
@@ -70,23 +78,60 @@ export class Op1Page {
       this.files = out; e.target.value = ''; this.drawFiles();
     };
     $('.op1-install').onclick = () => this.install();
+    const find = () => this.find();
+    $('.op1-search').oninput = find; $('.op1-only-mel').onchange = find;
+    $('.op1-book').onclick = e => {                      /* the list: up, down, out, or play it here */
+      const b = e.target.closest('button[data-act]'); if (!b) return;
+      const l = this.favs(), i = l.indexOf(b.dataset.id); if (i < 0) return;
+      if (b.dataset.act === 'up' && i > 0) [l[i - 1], l[i]] = [l[i], l[i - 1]];
+      else if (b.dataset.act === 'down' && i < l.length - 1) [l[i + 1], l[i]] = [l[i], l[i + 1]];
+      else if (b.dataset.act === 'out') l.splice(i, 1);
+      else if (b.dataset.act === 'play') { this.open(b.dataset.id); return; }
+      this.setFavs(l); this.draw(); this.find();
+    };
+    $('.op1-found').onclick = e => {
+      const b = e.target.closest('button[data-add]'); if (!b) return;
+      const l = this.favs(), id = b.dataset.add;
+      if (!l.includes(id)) { l.push(id); this.setFavs(l); }
+      this.draw(); this.find();
+    };
     $('.op1-check').onclick = () => this.checkMemory();
     $('.op1-remove').onclick = () => this.remove();
   }
   msg(sel, text) { this.$(sel).textContent = text; }
-  chip(state, text) { const c = this.$('.op1-chip'); c.className = 'op1-chip ' + (state || ''); c.textContent = text; }
-  show() { this.draw(); }
+  chip(state, text) { const c = this.$('.op1-chip'); c.className = 'op1-chip ' + (state || ''); c.textContent = text; this.onChip(state, text); }
+  show() { this.draw(); this.find(); }
+
+  /* the lead sheets to add from: a title or composer search (with melody first, as the OP-1 can show and play it) */
+  hasMelody(L) { return !L.chordsOnly && (L.bars || []).some(b => b.n && b.n.length); }
+  find() {
+    const $ = this.$, q = $('.op1-search').value.trim().toLowerCase(), mel = $('.op1-only-mel').checked;
+    if (!this.all) this.all = Object.values(this.leadsById).filter(L => L.bars?.length)
+      .map(L => ({ L, mel: this.hasMelody(L), key: (L.title + ' ' + (L.composer || '')).toLowerCase() }))
+      .sort((a, b) => a.L.title.localeCompare(b.L.title));
+    const mine = new Set(this.favs()), words = q.split(/\s+/).filter(Boolean);
+    const hits = this.all.filter(x => (!mel || x.mel) && words.every(w => x.key.includes(w)));
+    if (!q) { $('.op1-found').innerHTML = `<li class="op1-note">${hits.length.toLocaleString()} lead sheets${mel ? ' with melody' : ''}. Type a title or composer.</li>`; return; }
+    $('.op1-found').innerHTML = hits.slice(0, 60).map(({ L, mel }) => `<li><span class="op1-what"><span class="op1-t">${mel ? '<span class="op1-mel">♪</span> ' : ''}${esc(L.title)}</span><small>${esc(L.composer || '')}</small></span>
+      <button type="button" data-add="${esc(L.id)}" class="${mine.has(L.id) ? 'added' : ''}" ${mine.has(L.id) ? 'disabled' : ''}>${mine.has(L.id) ? '✓ Added' : '+ Add'}</button></li>`).join('')
+      + (hits.length > 60 ? `<li class="op1-note">${hits.length - 60} more: type more of the title.</li>` : hits.length ? '' : '<li class="op1-note">No lead sheet matches.</li>');
+  }
 
   songs() { return op1Songs(this.favs(), this.leadsById); }
   draw() {
     const songs = this.songs(), $ = this.$;
     if (!songs.length) {
-      $('.op1-book').innerHTML = '<p class="op1-empty">My list is empty. Star a tune (☆) to add it; the list on the Songs screen is the order the OP-1 gets.</p>';
+      $('.op1-book').innerHTML = '<p class="op1-empty">No tunes yet. Add them below, or star a tune (☆) while you play it.</p>';
       $('.op1-size').textContent = ''; $('.op1-bar div').style.width = '0';
       $('.op1-send').disabled = $('.op1-dl').disabled = true; return;
     }
     const shown = songs.slice(0, 127);
-    $('.op1-book').innerHTML = `<ol>${shown.map(s => `<li><span class="op1-t">${esc(s.title)}</span><span class="op1-m">${KEYS[s.key]}${s.minor ? 'm' : ''} · ${s.tempo} BPM · ${FEELS[s.style] || 'swing'} · ${s.melody ? '♪ melody' : 'chords only'}</span></li>`).join('')}</ol>`
+    const n = songs.length;
+    $('.op1-book').innerHTML = `<ol>${shown.map((s, i) => `<li><span class="op1-n">${i + 1}</span><span class="op1-what"><span class="op1-t">${s.melody ? '<span class="op1-mel">♪</span> ' : ''}${esc(s.title)}</span><span class="op1-m">${KEYS[s.key]}${s.minor ? 'm' : ''} · ${s.tempo} BPM · ${FEELS[s.style] || 'swing'} · ${s.melody ? 'melody' : 'chords only'}</span></span>
+      <button type="button" class="op1-sm" data-act="play" data-id="${esc(s.id)}" aria-label="Play ${esc(s.title)} here" title="Play it here (key and tempo you set there go to the OP-1)">▶</button>
+      <button type="button" class="op1-sm" data-act="up" data-id="${esc(s.id)}" aria-label="Move ${esc(s.title)} up" ${i ? '' : 'disabled'}>↑</button>
+      <button type="button" class="op1-sm" data-act="down" data-id="${esc(s.id)}" aria-label="Move ${esc(s.title)} down" ${i < n - 1 ? '' : 'disabled'}>↓</button>
+      <button type="button" class="op1-sm" data-act="out" data-id="${esc(s.id)}" aria-label="Remove ${esc(s.title)}">✕</button></li>`).join('')}</ol>`
       + (songs.length > 127 ? `<p class="op1-warn">The OP-1 holds 127 tunes: the last ${songs.length - 127} on My list stay here.</p>` : '');
     try {
       const b = window.JazzCompanion.buildUsbSongbook(shown);

@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Jazz Play-Along</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#101820">
+  <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0e10" media="(prefers-color-scheme: dark)">
+  <script>try { const t = localStorage.getItem('playalong.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -340,8 +340,20 @@
   </style>
   <link rel="stylesheet" href="app/player.css">
 <link rel="stylesheet" href="studio.css?v=sound4">
+<link rel="stylesheet" href="theme.css?v=1">
 </head>
-<body class="starting"><div id="boot">Opening your music…</div><main id="songs"><button id="return-song" type="button">← Back to tune</button>
+<body class="starting">
+<header id="appbar">
+  <a class="ab-brand" href="#" data-go="play" aria-label="Jazz Play-Along"><span class="ab-logo" aria-hidden="true">jb</span><span class="ab-name"><b>Jazz Play-Along</b><small>with the OP-1 Jazz Band</small></span></a>
+  <nav class="ab-nav" aria-label="Sections">
+    <button type="button" data-go="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Play</button>
+    <button type="button" data-go="songs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Songs</button>
+    <button type="button" data-go="op1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h2M10 10h2M14 10h4M6 14h12"/></svg>OP-1</button>
+  </nav>
+  <div class="ab-right"><button type="button" class="ab-pill" data-go="op1" title="Send tunes and plugins to the OP-1">OP-1</button>
+    <button type="button" class="ab-theme" aria-label="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
+</header>
+<div id="boot">Opening your music…</div><main id="songs"><button id="return-song" type="button">← Back to tune</button>
 
 <header>
   <div class="header-inner">
@@ -738,7 +750,8 @@ function openSong(id) {
 }
 function showOp1(on) {
   const page = document.getElementById('op1-page');
-  if (on && !op1 && window.JazzCompanion) op1 = new Op1Page(page, { leadsById, favs, onClose: () => history.length > 1 ? history.back() : (location.hash = ''),
+  if (on && !op1 && window.JazzCompanion) op1 = new Op1Page(page, { leadsById, favs, setFavs, onChip: appChip, open: (id) => { location.hash = '#play=' + encodeURIComponent(id); },
+                                                                   onClose: () => history.length > 1 ? history.back() : (location.hash = ''),
                                                                    beforeSend: () => { if (player?.state.playing) player.stop(); } });
   page.hidden = !on || !op1;
   document.body.classList.toggle('op1-view', on && !!op1);
@@ -757,6 +770,30 @@ function route() {
     if (player.song?.id !== tune.id) player.open(tune);   /* coming back from the OP-1 page: the tune stays as it was */
   }
 }
+/* My list from the OP-1 page: the same list the Songs screen shows */
+function setFavs(list) { try { localStorage.setItem('playalong.favs', JSON.stringify(list)); } catch {} drawMyList(); player?.showFav?.(); }
+
+// ── the app bar: Play · Songs · OP-1, the OP-1's state, light or dark ──────────
+function appChip(state, text) { const p = document.querySelector('.ab-pill'); p.className = 'ab-pill ' + (state || ''); p.textContent = text || 'OP-1'; }
+function section() { const b = document.body.classList; return b.contains('op1-view') ? 'op1' : b.contains('browsing') ? 'songs' : 'play'; }
+function markSection() { const s = section(); document.querySelectorAll('.ab-nav [data-go]').forEach(b => b.dataset.go === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); }
+new MutationObserver(markSection).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+function go(where) {
+  if (where === 'op1') { if (location.hash !== '#op1') location.hash = '#op1'; return; }
+  const back = () => { const id = player?.song?.id; location.hash = id ? '#play=' + encodeURIComponent(id) : ''; };
+  if (section() === 'op1') back();
+  if (where === 'songs') { if (section() !== 'songs') player?.onbrowse?.(); }
+  else if (section() === 'songs') { document.body.classList.remove('browsing'); player?.resized?.(); }
+}
+document.querySelectorAll('#appbar [data-go]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); go(b.dataset.go); }));
+document.querySelector('.ab-theme').addEventListener('click', () => {
+  const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('playalong.theme', root.dataset.theme); } catch {}
+  player?.resized?.();
+});
+markSection();
+
 init().then(() => { if (player) route(); }).finally(() => document.body.classList.remove('starting'));
 // installable, and usable without a connection once it has been opened (sw.js)
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});

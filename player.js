@@ -518,6 +518,7 @@ export class Player {
     this.root.innerHTML = `
       <div class="song-head">
         <div><h2>${esc(song.title)}</h2><p class="song-meta">${esc(song.composer || book.title)} · ${song.time[0]}/${song.time[1]} · ${song.bars.length} bars${song.chordsOnly ? ' · chords only' + (song.style ? ' · ' + esc(song.style) : '') : ''}</p><p class="pl-status" role="status"></p></div>
+        <div class="now-next" hidden aria-hidden="true"><span class="nn-box"><small>Now</small><span class="nn-now"></span></span><span class="nn-box"><small>Next</small><span class="nn-next"></span></span></div>
         <span class="head-buttons"><button class="pl-fav" type="button" aria-pressed="false" aria-label="Add to my list" title="Add to my list">☆</button>
         <button class="pl-back" type="button">Songs</button></span>
       </div>
@@ -922,8 +923,35 @@ export class Player {
       el.classList.toggle('start', el.dataset.src !== 'pickup' && s === this.startSrc && !this.loop);
     });
   }
+  /* the chord sounding now and the next one, big, as in the Jazz Band companion (from the chart's own chord labels) */
+  nowNext(src, beat) {
+    const box = $('.now-next', this.root); if (!box) return;
+    const form = this.prep?.form || [];
+    if (src == null || src < 0 || !form.length) { box.hidden = true; this.nnPos = -1; this.nnLast = ''; return; }
+    const view = $('.pl-view', this.root), beats = this.prep.beats || 4;
+    const chordsOf = (i) => [...(view?.querySelectorAll(`.bar[data-src="${i}"] .chords > span`) || [])]
+      .map(el => ({ at: parseFloat(el.style.left) || 0, html: el.classList.contains('simile') ? '' : el.innerHTML }));
+    let pos = this.nnPos ?? -1;
+    if (form[pos] !== src) {                             // where in the form: the first place after the last one with this bar
+      let k = -1; for (let j = 0; j < form.length; j++) { const q = (pos + 1 + j) % form.length; if (form[q] === src) { k = q; break; } }
+      pos = k;
+    }
+    this.nnPos = pos;
+    const here = chordsOf(src), at = ((beat || 0) + 0.5) / beats * 100;   // mid-beat: a label sits a little after its beat
+    let k = -1; here.forEach((c, i) => { if (c.at <= at) k = i; });
+    let now = k >= 0 ? here[k].html : '';
+    if (!now) now = this.nnLast || '';
+    else this.nnLast = now;
+    let next = '';
+    for (let i = k + 1; i < here.length && !next; i++) next = here[i].html;
+    for (let j = 1; !next && pos >= 0 && j < form.length && j < 64; j++) { const c = chordsOf(form[(pos + j) % form.length]).find(x => x.html && x.html !== now); if (c) next = c.html; }
+    if (!now) { box.hidden = true; return; }
+    $('.nn-now', box).innerHTML = now; $('.nn-next', box).innerHTML = next || '–';
+    box.hidden = false;
+  }
   highlight(src, beat) {
     this.lastSrc = src; this.lastBeat = beat;
+    this.nowNext(this.state.playing ? src : -1, beat);
     if (this.panel !== 'score' || document.body.classList.contains('browsing')) return;
     const view = $('.pl-view', this.root); if (!view) return;
     view.querySelectorAll('.bar.now').forEach(el => { el.classList.remove('now'); const b = el.querySelector('.beat'); if (b) b.remove(); });

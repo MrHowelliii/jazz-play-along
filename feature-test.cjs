@@ -20,7 +20,9 @@ const URL = process.env.SITE || 'http://127.0.0.1:8765/';
     await page.goto(URL + '#play=462jazz-60');
     const $ = s => page.locator(s);
     const text = s => $(s).textContent();
-    const button = name => page.getByRole('button', { name, exact: true });
+    const button = name => page.locator('body > :not(#appbar)').getByRole('button', { name, exact: true });
+    const mixer = async () => { if (await button('Mixer').isVisible()) await mixer(); };   /* wide: the band card is always beside the tune */
+    const nav = name => page.locator('#appbar nav').getByRole('button', { name, exact: true });   /* the app bar: Play · Songs · OP-1 */
     await $('#player .bar').first().waitFor();
 
     // 1. the band downloads before anyone presses Play
@@ -101,14 +103,14 @@ const URL = process.env.SITE || 'http://127.0.0.1:8765/';
     assert.match(await $('.take a').getAttribute('download'), /Autumn Leaves take 1\./);
 
     // 9. room control and speaker delay are kept
-    await button('Mixer').click();
+    await mixer();
     await $('.in-room').fill('30');
     await button('Setup').click(); await $('.in-latency').fill('120'); await $('.in-latency').press('Enter');
     assert.deepEqual(await page.evaluate(() => { const s = JSON.parse(localStorage['playalong.settings']); return [s.room, s.latency, s.passStep]; }), [30, 120, 8]);
     await $('.in-latency').fill('0'); await $('.in-latency').press('Enter'); await $('.in-pass').selectOption('0');
 
     // 9b. mixer: mute and solo; the chords-only view
-    await button('Mixer').click();
+    await mixer();
     await button('Solo Bass').click();
     assert.deepEqual(await page.$$eval('.channel.silent', e => e.map(x => x.dataset.ch)), ['0', '2', '3', '4'], 'solo leaves only the bass');
     await button('Solo Bass').click(); await button('Mute Piano').click();
@@ -127,11 +129,11 @@ const URL = process.env.SITE || 'http://127.0.0.1:8765/';
     // 10. my list: star two tunes, play the list in order
     await $('.in-chor').selectOption('1'); await button('Score').click();
     await button('Add to my list').click();
-    await button('Songs').click();
+    await nav('Songs').click();
     await page.getByPlaceholder('Song title or composer…').fill('blue bossa'); await $('.play-badge').first().click();
     await $('#player .bar').first().waitFor();
     await button('Add to my list').click();
-    await button('Songs').click();
+    await nav('Songs').click();
     assert.deepEqual(await $('#my-list .ml-title').allTextContents(), ['1. Autumn Leaves', '2. Blue Bossa']);
     await $('#auto-next').check();
     await $('#my-list .ml-title').first().click();

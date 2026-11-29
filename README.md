@@ -26,15 +26,22 @@ Jazz Band engine from [jazzband-op1r](https://github.com/MrHowelliii/jazzband-op
 | **Interruptions** | A call or a route change pauses the band at the beat; Resume carries on from there |
 | **Offline, installable** | A web app manifest and a service worker (`sw.js`): add it to the home screen; the app, the library and the instruments are kept on the device. The "Original page" view (the book PDFs) still needs a connection |
 
+## The look
+
+The whole app wears the Jazz Band companion's design (`theme.css`, loaded last): an app bar with **Play · Songs · OP-1**,
+light by default and dark with the system or the theme button, cards, and the band's green. While the band plays, the
+chord sounding **now** and the **next** one show big beside the title. On a wide screen (1100 px and up) the band mixer
+stays beside the tune, as in the companion.
+
 ## The OP-1 (what the Jazz Band companion did)
 
-**OP-1 · send tunes and plugins** (under the book list, or **Send to OP-1 →** on My list) opens the OP-1 page. It
+**OP-1** in the app bar (Play · Songs · OP-1, with the light / dark button beside it) opens the OP-1 page. It
 talks to an OP-1 running op1r and the Jazz Band plugin over USB (Chrome or Edge on a Mac or PC; Safari, iPhone and
 iPad have no USB MIDI, so there only the songbook download works):
 
 | | |
 |---|---|
-| **Songbook** | My list, in order, becomes the OP-1's songbook (127 tunes at most): each tune in the key, tempo and feel you last played it in here, with its chords and, for lead sheets, its melody. **Send to OP-1**, then T1 on the OP-1. On the OP-1, PLAY › push blue › MELODY shows the melody on a scrolling staff and the band plays the head. **Download jbsongs.op1p** for installing it another way |
+| **Songbook** | Search the lead sheets and **+ Add** tunes (♪: with melody), put them in order (↑ ↓), take them out (✕) or play one here (▶). The list is My list, in order; it becomes the OP-1's songbook (127 tunes at most): each tune in the key, tempo and feel you last played it in here, with its chords and, for lead sheets, its melody. **Send to OP-1**, then T1 on the OP-1. On the OP-1, PLAY › push blue › MELODY shows the melody on a scrolling staff and the band plays the head. **Download jbsongs.op1p** for installing it another way |
 | **Plugins and sound packs** | Any op1r `.op1p` (the Jazz Band plugin, jbpiano / jbbass / jbguitar / jbdrums / jbnylon, others), several at once with one T1 |
 | **Room on your OP-1** | Lists the installed plugins against op1r's 4 MB, suggests what to remove, removes it |
 
