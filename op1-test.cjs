@@ -27,7 +27,8 @@ function fakeMidi() {
       data = C.u32(written);
     }
     if (cmd === 9) log.deletes.push(new TextDecoder().decode(payload).replace(/\0$/, ''));
-    if (cmd === 10) { const i = payload[0] | payload[1] << 8; if (i >= files.length) status = 10; else data = C.join(C.u32(files[i][1]), new TextEncoder().encode(files[i][0] + '.op1p\0')); }
+    const list = log.full ? [...files, ['bubbler', 131436], ['delayed', 116016], ['snowglobe', 152744], ['jbguitar', 498937], ['jbbass', 514385], ['jbnylon', 150625]] : files;
+    if (cmd === 10) { const i = payload[0] | payload[1] << 8; if (i >= list.length) status = 10; else data = C.join(C.u32(list[i][1]), new TextEncoder().encode(list[i][0] + '.op1p\0')); }
     if (cmd === 5) { status = ++log.commits % 2 ? 9 : 0; }                // "waiting for T1", then installed
     const reply = C.message(cmd | 64, seq, C.join(Uint8Array.of(status), data));
     setTimeout(() => listener?.({ data: reply }), 1);
@@ -61,7 +62,7 @@ function fakeMidi() {
     assert.equal(rows.length, 3, 'three tunes (an unknown id is left out)');
     assert.match(rows[0], /Blue Bossa/); assert.match(rows[1], /Autumn Leaves/); assert.match(rows[2], /A Child Is Born/);
     assert.match(rows[1], /Am · 132 BPM · ballad · ♪ melody/, 'Autumn Leaves in its saved key (G minor + 2 = A minor), tempo and feel: ' + rows[1]);
-    assert.match(await $('#op1-page .op1-size').textContent(), /3 tunes \(3 with melody\)/);
+    assert.match(await $('#op1-page .op1-size').textContent(), /3 tunes \(3 with melody\).*takes 9 KB/);
     await page.screenshot({ path: 'op1-page.png', fullPage: true });
 
     // 2. Send to OP-1: one jbsongs.op1p, its text in My list order with the melody field
@@ -79,6 +80,13 @@ function fakeMidi() {
     assert.equal(al[0], 'AUTUMN LEAVES'); assert.equal(al[1], '9'); assert.equal(al[2], '1'); assert.equal(al[3], '1'); assert.equal(al[5], '132');
     assert.ok(al[7] && /^[A-Za-z0-9_-]+$/.test(al[7]), 'field 7: the melody');
     assert.match(await $('#op1-page .op1-chip').textContent(), /connected/);
+
+    // 2b. a full OP-1: the send stops before anything is written, with how much is over
+    await page.evaluate(() => { window.__op1.full = true; window.__op1.paths.length = 0; });
+    await $('#op1-page .op1-send').click();
+    await page.waitForFunction(() => /Not enough room on the OP-1/.test(document.querySelector('#op1-page .op1-book-msg').textContent), null, { timeout: 30000 });
+    assert.deepEqual(await page.evaluate(() => window.__op1.paths), [], 'nothing sent to a full OP-1');
+    await page.evaluate(() => { window.__op1.full = false; });
 
     // 3. Download jbsongs.op1p
     const [dl] = await Promise.all([page.waitForEvent('download'), $('#op1-page .op1-dl').click()]);
