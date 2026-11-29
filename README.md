@@ -40,7 +40,7 @@ iPad have no USB MIDI, so there only the songbook download works):
 
 The protocol, the songbook file and the lead-sheet conversion are jazzband-op1r's `companion-core.js` (pinned in
 `deploy.yml` as the `companion` checkout); the page is `op1.js`. The songbook needs the Jazz Band plugin with melody
-support (jazzband-op1r PR #3) to show and play melodies; older plugins read the chords and ignore the melody.
+support (jazzband-op1r 1.6, on main) to show and play melodies; older plugins read the chords and ignore the melody.
 
 ## Build and tests
 
