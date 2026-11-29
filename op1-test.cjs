@@ -101,7 +101,7 @@ function fakeMidi() {
       await page.waitForFunction(() => window.__op1.paths.includes('plugins/jazzband.op1p'), null, { timeout: 60000 });
     }
     await $('#op1-page .op1-files input').setInputFiles({ name: 'notes.op1p', mimeType: 'application/octet-stream', buffer: Buffer.from('not a plugin') });
-    assert.match(await $('#op1-page .op1-filelist').textContent(), /notes\.op1p:/);
+    await page.waitForFunction(() => /notes\.op1p:/.test(document.querySelector('#op1-page .op1-filelist').textContent));   /* read asynchronously */
     assert.ok(await $('#op1-page .op1-install').isDisabled(), 'a bad file is not sent');
 
     // 6. Back: the tune, as it was
